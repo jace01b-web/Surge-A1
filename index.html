@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="mono" data-perf="full" data-motion="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surge</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="img/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<script>
+/* apply saved look before first paint (no flash) */
+try {
+  var L = JSON.parse(localStorage.getItem('surge3.look') || '{}'), r = document.documentElement;
+  var dark = L.theme ? L.theme === 'dark' : true;
+  r.dataset.theme = dark ? 'dark' : 'light';
+  if (L.accent && L.v === 2) r.dataset.accent = L.accent;
+  if (L.size) r.style.setProperty('--fs', L.size + 'px');
+  var weak = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 8) <= 4;
+  r.dataset.perf = L.perf === 'lite' || (L.perf !== 'full' && weak) ? 'lite' : 'full';
+  r.dataset.motion = (L.anim == null ? true : L.anim) ? 'on' : 'off';
+} catch (e) {}
+</script>
+<link rel="stylesheet" href="css/style.css?v=ui5">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sm" viewBox="0 0 100 100"><path fill="currentColor" d="M83.8 30.8 L82.9 30.5 L82.3 30.1 L81.9 29.8 L81.4 29.4 L81.0 29.0 L80.7 28.6 L80.3 28.1 L80.0 27.7 L79.7 27.3 L79.3 26.9 L79.0 26.5 L78.7 26.0 L78.4 25.6 L78.2 25.2 L77.8 24.6 L77.2 23.9 L76.7 23.3 L76.1 22.7 L75.6 22.1 L75.0 21.6 L74.3 21.1 L73.7 20.6 L73.1 20.2 L72.4 19.7 L71.7 19.3 L71.0 19.0 L70.3 18.6 L69.6 18.3 L68.8 18.1 L68.1 17.8 L67.4 17.6 L66.6 17.4 L65.8 17.2 L65.1 17.1 L64.3 17.0 L63.5 16.9 L62.7 16.8 L61.9 16.8 L61.1 16.8 L60.3 16.8 L59.6 16.8 L58.8 16.9 L58.0 17.0 L57.2 17.1 L56.4 17.2 L55.6 17.4 L54.8 17.6 L54.1 17.8 L53.3 18.0 L52.5 18.3 L51.8 18.5 L51.0 18.8 L50.3 19.2 L49.6 19.5 L48.9 19.9 L48.2 20.3 L47.5 20.7 L46.8 21.1 L46.1 21.6 L45.5 22.1 L44.9 22.6 L44.3 23.1 L43.7 23.6 L43.1 24.2 L42.6 24.8 L42.0 25.4 L41.6 26.0 L41.1 26.6 L40.6 27.3 L40.2 28.0 L39.8 28.7 L39.5 29.4 L39.2 30.1 L38.9 30.8 L38.6 31.6 L38.4 32.3 L38.2 33.1 L38.1 33.9 L38.0 34.7 L38.0 35.4 L37.9 36.2 L38.0 37.0 L38.1 37.9 L38.2 38.7 L38.3 39.5 L38.6 40.3 L38.8 41.1 L39.1 41.9 L39.5 42.7 L39.9 43.5 L40.3 44.3 L40.8 45.1 L41.4 45.9 L41.9 46.7 L42.0 46.8 L42.0 46.9 L42.1 46.9 L42.1 47.0 L42.2 47.1 L42.2 47.2 L42.2 47.3 L42.3 47.3 L42.3 47.4 L42.4 47.5 L42.4 47.6 L42.4 47.7 L42.5 47.8 L42.5 47.9 L42.5 48.0 L42.3 48.0 L42.2 48.0 L42.0 48.0 L41.9 48.0 L41.8 48.0 L41.7 48.0 L41.6 48.0 L41.4 48.0 L41.3 48.0 L41.2 48.0 L41.1 48.0 L41.0 48.0 L40.9 48.0 L40.8 47.9 L40.1 47.8 L38.9 47.5 L37.7 47.1 L36.6 46.7 L35.5 46.1 L34.5 45.5 L33.5 44.8 L32.6 44.1 L31.7 43.3 L30.9 42.5 L30.1 41.6 L29.4 40.7 L28.8 39.7 L28.2 38.7 L27.7 37.6 L27.3 36.5 L27.0 35.4 L26.7 34.3 L26.5 33.1 L26.4 31.9 L26.4 30.7 L26.5 29.4 L26.6 28.2 L26.8 27.0 L27.1 25.7 L27.5 24.4 L28.0 23.2 L28.5 21.9 L29.1 20.7 L29.8 19.5 L30.6 18.3 L31.4 17.1 L32.4 15.9 L33.3 14.8 L34.4 13.7 L35.5 12.7 L36.7 11.7 L38.0 10.7 L39.3 9.7 L40.6 8.9 L42.0 8.0 L43.4 7.3 L44.9 6.5 L46.4 5.9 L48.0 5.3 L49.5 4.7 L51.1 4.3 L52.7 3.9 L54.4 3.5 L56.0 3.2 L57.6 3.0 L59.3 2.9 L60.9 2.8 L62.5 2.8 L64.1 2.9 L65.6 3.1 L67.2 3.3 L68.7 3.6 L70.2 3.9 L71.6 4.3 L73.0 4.8 L74.3 5.3 L75.6 5.9 L76.8 6.6 L78.0 7.3 L79.1 8.1 L80.2 8.9 L81.1 9.8 L82.0 10.7 L82.8 11.7 L83.6 12.7 L84.3 13.7 L84.8 14.8 L85.3 15.9 L85.7 17.0 L86.0 18.1 L86.3 19.3 L86.4 20.4 L86.5 21.6 L86.4 22.7 L86.3 23.3 L86.3 23.8 L86.2 24.3 L86.1 24.8 L86.0 25.4 L85.9 25.9 L85.8 26.4 L85.7 27.0 L85.6 27.5 L85.4 28.1 L85.2 28.6 L85.0 29.2 L84.7 29.8 L84.3 30.4ZM16.2 69.2 L17.1 69.5 L17.7 69.9 L18.1 70.2 L18.6 70.6 L19.0 71.0 L19.3 71.4 L19.7 71.9 L20.0 72.3 L20.3 72.7 L20.7 73.1 L21.0 73.5 L21.3 74.0 L21.6 74.4 L21.8 74.8 L22.2 75.4 L22.8 76.1 L23.3 76.7 L23.9 77.3 L24.4 77.9 L25.0 78.4 L25.7 78.9 L26.3 79.4 L26.9 79.8 L27.6 80.3 L28.3 80.7 L29.0 81.0 L29.7 81.4 L30.4 81.7 L31.2 81.9 L31.9 82.2 L32.6 82.4 L33.4 82.6 L34.2 82.8 L34.9 82.9 L35.7 83.0 L36.5 83.1 L37.3 83.2 L38.1 83.2 L38.9 83.2 L39.7 83.2 L40.4 83.2 L41.2 83.1 L42.0 83.0 L42.8 82.9 L43.6 82.8 L44.4 82.6 L45.2 82.4 L45.9 82.2 L46.7 82.0 L47.5 81.7 L48.2 81.5 L49.0 81.2 L49.7 80.8 L50.4 80.5 L51.1 80.1 L51.8 79.7 L52.5 79.3 L53.2 78.9 L53.9 78.4 L54.5 77.9 L55.1 77.4 L55.7 76.9 L56.3 76.4 L56.9 75.8 L57.4 75.2 L58.0 74.6 L58.4 74.0 L58.9 73.4 L59.4 72.7 L59.8 72.0 L60.2 71.3 L60.5 70.6 L60.8 69.9 L61.1 69.2 L61.4 68.4 L61.6 67.7 L61.8 66.9 L61.9 66.1 L62.0 65.3 L62.0 64.6 L62.1 63.8 L62.0 63.0 L61.9 62.1 L61.8 61.3 L61.7 60.5 L61.4 59.7 L61.2 58.9 L60.9 58.1 L60.5 57.3 L60.1 56.5 L59.7 55.7 L59.2 54.9 L58.6 54.1 L58.1 53.3 L58.0 53.2 L58.0 53.1 L57.9 53.1 L57.9 53.0 L57.8 52.9 L57.8 52.8 L57.8 52.7 L57.7 52.7 L57.7 52.6 L57.6 52.5 L57.6 52.4 L57.6 52.3 L57.5 52.2 L57.5 52.1 L57.5 52.0 L57.7 52.0 L57.8 52.0 L58.0 52.0 L58.1 52.0 L58.2 52.0 L58.3 52.0 L58.4 52.0 L58.6 52.0 L58.7 52.0 L58.8 52.0 L58.9 52.0 L59.0 52.0 L59.1 52.0 L59.2 52.1 L59.9 52.2 L61.1 52.5 L62.3 52.9 L63.4 53.3 L64.5 53.9 L65.5 54.5 L66.5 55.2 L67.4 55.9 L68.3 56.7 L69.1 57.5 L69.9 58.4 L70.6 59.3 L71.2 60.3 L71.8 61.3 L72.3 62.4 L72.7 63.5 L73.0 64.6 L73.3 65.7 L73.5 66.9 L73.6 68.1 L73.6 69.3 L73.5 70.6 L73.4 71.8 L73.2 73.0 L72.9 74.3 L72.5 75.6 L72.0 76.8 L71.5 78.1 L70.9 79.3 L70.2 80.5 L69.4 81.7 L68.6 82.9 L67.6 84.1 L66.7 85.2 L65.6 86.3 L64.5 87.3 L63.3 88.3 L62.0 89.3 L60.7 90.3 L59.4 91.1 L58.0 92.0 L56.6 92.7 L55.1 93.5 L53.6 94.1 L52.0 94.7 L50.5 95.3 L48.9 95.7 L47.3 96.1 L45.6 96.5 L44.0 96.8 L42.4 97.0 L40.7 97.1 L39.1 97.2 L37.5 97.2 L35.9 97.1 L34.4 96.9 L32.8 96.7 L31.3 96.4 L29.8 96.1 L28.4 95.7 L27.0 95.2 L25.7 94.7 L24.4 94.1 L23.2 93.4 L22.0 92.7 L20.9 91.9 L19.8 91.1 L18.9 90.2 L18.0 89.3 L17.2 88.3 L16.4 87.3 L15.7 86.3 L15.2 85.2 L14.7 84.1 L14.3 83.0 L14.0 81.9 L13.7 80.7 L13.6 79.6 L13.5 78.4 L13.6 77.3 L13.7 76.7 L13.7 76.2 L13.8 75.7 L13.9 75.2 L14.0 74.6 L14.1 74.1 L14.2 73.6 L14.3 73.0 L14.4 72.5 L14.6 71.9 L14.8 71.4 L15.0 70.8 L15.3 70.2 L15.7 69.6Z"/></symbol></svg>
+<div class="app" id="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="logo"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#sm"/></svg></div>
+      <b>Surge</b>
+      <button class="icon-btn only-mobile" data-close-side title="Close menu" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <button class="new-chat" id="newChat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>New chat</span><kbd>Ctrl Shift O</kbd></button>
+    <label class="side-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" placeholder="Search chats" autocomplete="off" aria-label="Search chats">
+    </label>
+    <nav class="chat-list" id="chatList" aria-label="Chats"></nav>
+
+    <div class="side-foot">
+      <button class="gauge" id="gauge" title="Daily usage. Click for details.">
+        <div class="gauge-top"><span class="gauge-title" id="gaugeTitle">Today</span><span class="gauge-val" id="gaugeVal"></span></div>
+        <div class="gauge-bar"><i id="gaugeBar"></i></div>
+        <div class="gauge-sub" id="gaugeSub"></div>
+      </button>
+      <div class="foot-row">
+        <button class="foot-btn" id="openSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+        <button class="icon-btn" id="themeBtn" title="Switch light or dark" aria-label="Switch light or dark"></button>
+        <button class="icon-btn" id="keysBtn" title="Keyboard shortcuts (Ctrl /)" aria-label="Keyboard shortcuts"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 15h10"/></svg></button>
+      </div>
+      <div class="credit">© 2026 Itsuki's Chat Hub</div>
+    </div>
+  </aside>
+  <div class="scrim" data-close-side></div>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="top">
+      <button class="icon-btn" id="toggleSide" title="Chats (Ctrl B)" aria-label="Toggle chat list"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+      <button class="model-btn" id="modelBtn" title="Switch model (Ctrl M)">
+        <span class="model-name" id="modelName">Loading models</span>
+        <span class="model-tags" id="modelTags"></span>
+        <svg viewBox="0 0 24 24" class="chev"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="chat-title" id="chatTitle"></div>
+      <div class="flex"></div>
+      <div class="speedo" id="speedo" title="Speed of the last reply"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><b id="speedVal">Ready</b><span id="speedUnit"></span></div>
+      <div class="pop-wrap">
+        <button class="icon-btn" id="filesBtn" title="Files in this chat" aria-label="Files in this chat"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span class="badge" id="filesBadge"></span></button>
+        <div class="pop files-pop" id="filesPop"></div>
+      </div>
+      <button class="icon-btn" id="exportBtn" title="Export this chat" aria-label="Export this chat"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+    </header>
+
+    <div class="banner" id="banner" hidden></div>
+
+    <section class="scroll" id="scroll"><div class="thread" id="thread"></div></section>
+    <button class="to-bottom" id="toBottom" title="Jump to latest" aria-label="Jump to latest"><svg viewBox="0 0 24 24"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></button>
+
+    <footer class="composer-zone">
+      <div class="composer" id="composer">
+        <div class="drop-hint">Drop files to attach</div>
+        <div class="previews" id="previews"></div>
+        <textarea id="input" rows="1" placeholder="Message Surge" spellcheck="true" aria-label="Message" maxlength="20000"></textarea>
+        <div class="tools">
+          <button class="tool" id="attachBtn" title="Attach files (any type)" aria-label="Attach files"><svg viewBox="0 0 24 24"><path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/></svg></button>
+          <button class="tool chip" id="webBtn" title="Answer with live web search"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Search</span></button>
+          <div class="pop-wrap">
+            <button class="tool chip" id="personaBtn" title="Style for this chat"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span id="personaName">Default</span></button>
+            <div class="pop up" id="personaPop"></div>
+          </div>
+          <div class="flex"></div>
+          <span class="count" id="count"></span>
+          <button class="tool" id="micBtn" title="Talk instead of typing" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
+          <button class="send" id="sendBtn" title="Send (Enter)" aria-label="Send" disabled>
+            <svg viewBox="0 0 24 24" class="i-send"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>
+            <svg viewBox="0 0 24 24" class="i-stop"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+          </button>
+        </div>
+        <input type="file" id="fileIn" multiple hidden>
+      </div>
+      <p class="fine">Surge can make mistakes. Check anything important. <span class="fine-credit">© 2026 Itsuki's Chat Hub</span></p>
+    </footer>
+  </main>
+
+  <!-- ============ FILE PANEL ============ -->
+  <aside class="canvas" id="canvas" aria-label="File panel">
+    <div class="cv-head">
+      <span class="fi" id="cvBadge"></span>
+      <div class="cv-title"><b id="cvName"></b><span id="cvStatus"></span></div>
+      <button class="icon-btn" id="cvClose" title="Close (Esc)" aria-label="Close file panel"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="cv-bar"><div class="cv-tabs" id="cvTabs"></div><div class="cv-tools" id="cvTools"></div></div>
+    <div class="cv-body" id="cvBody"></div>
+  </aside>
+</div>
+
+<!-- ============ MODEL PICKER ============ -->
+<div class="overlay" id="modelOverlay">
+  <div class="palette" role="dialog" aria-label="Choose a model">
+    <label class="pal-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="modelSearch" placeholder="Search models" autocomplete="off"><kbd>Esc</kbd></label>
+    <div class="pal-filters" id="modelFilters"><button data-f="all" class="on">All</button><button data-f="fav">Favorites</button><button data-f="vision">Vision</button><button data-f="reason">Reasoning</button><button data-f="web">Web</button></div>
+    <div class="pal-list" id="modelList"></div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet" role="dialog" aria-label="Settings">
+    <div class="sheet-head"><h2>Settings</h2><button class="icon-btn" data-close-overlay aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tabs" id="setTabs"><button data-tab="general" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>General</span></button><button data-tab="look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg><span>Appearance</span></button><button data-tab="memory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg><span>Memory</span></button><button data-tab="data"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg><span>Data</span></button><button data-tab="conn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7V3M15 7V3M6.5 7h11v4a5.5 5.5 0 0 1-11 0zM12 16.5V21"/></svg><span>Connection</span></button></div>
+    <div class="sheet-body">
+    <div class="tab-pane on" data-pane="general">
+      <div class="field"><label for="sSys">Custom instructions <span class="muted">used in every chat</span></label><textarea id="sSys" placeholder="Example: Keep answers short. I'm in 10th grade."></textarea></div>
+      <div class="field two">
+        <div><label for="sTemp">Creativity <output id="tVal"></output></label><input type="range" id="sTemp" min="0" max="2" step="0.05"><div class="range-ends"><span>Precise</span><span>Balanced</span><span>Wild</span></div></div>
+        <div><label for="sMax">Longest reply (tokens)</label><input type="number" id="sMax" min="256" max="8192" step="256"></div>
+      </div>
+      <div class="field"><label>Thinking effort <span class="muted">for GPT-OSS models</span></label><div class="seg" id="sEffort"><button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button></div></div>
+      <div class="field"><label for="sFile">File budget (tokens) <span class="muted">how much of your files is sent with each message</span></label><input type="number" id="sFile" min="1000" max="16000" step="500"><p class="note">1,000 to 16,000. Free Groq limits are per minute, so smaller is safer. Big files are trimmed to the parts that match your question.</p></div>
+      <div class="field toggles">
+        <label class="switch"><input type="checkbox" id="sEnter"><i></i>Enter sends (Shift+Enter for a new line)</label>
+        <label class="switch"><input type="checkbox" id="sTitle"><i></i>Name new chats with AI <span class="muted">uses one extra request</span></label>
+        <label class="switch"><input type="checkbox" id="sFallback"><i></i>Switch models automatically when one is full</label>
+      </div>
+    </div>
+    <div class="tab-pane" data-pane="look">
+      <div class="field toggles"><label class="switch"><input type="checkbox" id="sAnim"><i></i>Animations <span class="muted">hover, menu and light/dark effects</span></label>
+        <p class="note" id="animNote" hidden>Your computer is set to reduce motion. Surge still starts with animations on; turn this off if they bother you.</p></div>
+      <div class="field"><label>Accent</label><div class="swatches" id="sAccent">
+        <button data-v="mono" style="--c:linear-gradient(135deg,#ededee 50%,#18181b 50%)" title="Mono"></button><button data-v="bolt" style="--c:#3a6bff" title="Bolt"></button><button data-v="ember" style="--c:#f2542d" title="Ember"></button><button data-v="grass" style="--c:#16a34a" title="Grass"></button><button data-v="plasma" style="--c:#8b5cf6" title="Plasma"></button><button data-v="rose" style="--c:#e5407e" title="Rose"></button></div></div>
+      <div class="field"><label>Theme</label><div class="seg" id="sTheme"><button data-v="light">Light</button><button data-v="dark">Dark</button></div></div>
+      <div class="field"><label>Text size</label><div class="seg" id="sSize"><button data-v="14">Small</button><button data-v="15.5">Medium</button><button data-v="17">Large</button></div></div>
+      <div class="field"><label>Performance <span class="muted">Auto trims shadows and fancy effects on slower computers</span></label><div class="seg" id="sPerf"><button data-v="auto">Auto</button><button data-v="lite">Lightweight</button><button data-v="full">Full</button></div></div>
+    </div>
+    <div class="tab-pane" data-pane="memory">
+      <p class="note first">Things Surge remembers about you in every chat. Say “remember that I'm vegetarian” in a chat and it lands here.</p>
+      <div class="mem-add"><input id="memNew" placeholder="Add something to remember" maxlength="300"><button class="btn primary sm" id="memAdd">Add</button></div>
+      <div class="mem-list" id="memList"></div>
+    </div>
+    <div class="tab-pane" data-pane="data">
+      <div class="data-grid">
+        <button class="data-card" id="exportAll"><b>Back up everything</b><span>Chats, files and images in one file</span></button>
+        <button class="data-card" id="importAll"><b>Restore a backup</b><span>Adds the chats from a backup</span></button>
+        <button class="data-card danger" id="clearAll"><b>Delete all chats</b><span>Can't be undone</span></button>
+      </div>
+      <input type="file" id="importIn" accept="application/json,.json" hidden>
+      <div class="store" id="storeInfo"></div>
+      <p class="note">Chats, files and settings are saved in this browser on this computer. Clearing browser data erases them, so back up now and then.</p>
+    </div>
+    <div class="tab-pane" data-pane="conn">
+      <div class="field"><label>Connection</label>
+        <div class="conn-cards" id="sConn">
+          <button data-v="shared"><i class="cdot"></i><b id="sharedName">Built-in</b><span id="sharedDesc">Ready to use. Nothing to paste.</span></button>
+          <button data-v="own"><i class="cdot"></i><b>My own key</b><span>Talk to Groq with your own key.</span></button>
+        </div>
+        <p class="note" id="connNote"></p>
+      </div>
+      <div class="field" id="keyField"><label for="sKey">Groq API key <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Get a key</a></label>
+        <div class="key-row"><input type="password" id="sKey" placeholder="gsk_…" autocomplete="off"><button class="btn sm" id="showKey">Show</button></div>
+        <p class="note">Stored only in this browser.</p></div>
+      <div class="field"><label>Connection check</label>
+        <div class="test-list" id="testList"><p class="note first">Checks every way Surge can reach an AI and how fast each one answers.</p></div>
+        <button class="btn sm" id="runTest">Run check</button></div>
+    </div>
+    </div>
+    <div class="sheet-foot"><button class="btn" data-close-overlay>Cancel</button><button class="btn primary" id="saveSettings">Save changes</button></div>
+  </div>
+</div>
+
+<!-- ============ DAILY USAGE ============ -->
+<div class="overlay" id="gaugeOverlay">
+  <div class="sheet small" role="dialog" aria-label="Daily usage">
+    <div class="sheet-head"><h2>Daily usage</h2><button class="icon-btn" data-close-overlay aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body" id="gaugeBody"></div>
+    <div class="sheet-foot"><button class="btn" id="gaugeRefresh">Refresh</button><button class="btn primary" data-close-overlay>Done</button></div>
+  </div>
+</div>
+
+<!-- ============ SHORTCUTS ============ -->
+<div class="overlay" id="keysOverlay">
+  <div class="sheet small">
+    <div class="sheet-head"><h2>Shortcuts</h2><button class="icon-btn" data-close-overlay aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <dl class="keys">
+      <dt>New chat</dt><dd><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>O</kbd></dd>
+      <dt>Search chats</dt><dd><kbd>Ctrl</kbd><kbd>K</kbd></dd>
+      <dt>Switch model</dt><dd><kbd>Ctrl</kbd><kbd>M</kbd></dd>
+      <dt>Attach files</dt><dd><kbd>Ctrl</kbd><kbd>U</kbd></dd>
+      <dt>Focus message box</dt><dd><kbd>/</kbd></dd>
+      <dt>Stop reply or close</dt><dd><kbd>Esc</kbd></dd>
+      <dt>Edit last message</dt><dd><kbd>↑</kbd> in empty box</dd>
+      <dt>Toggle chat list</dt><dd><kbd>Ctrl</kbd><kbd>B</kbd></dd>
+    </dl>
+  </div>
+</div>
+
+<!-- ============ FILE VIEWER ============ -->
+<div class="overlay" id="viewOverlay">
+  <div class="sheet wide" role="dialog" aria-label="File">
+    <div class="sheet-head"><h2 id="viewTitle">File</h2><div class="view-tools" id="viewTools"></div><button class="icon-btn" data-close-overlay aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="view-body" id="viewBody"></div>
+  </div>
+</div>
+<div class="overlay" id="previewOverlay">
+  <div class="sheet wide">
+    <div class="sheet-head"><h2>Preview</h2><button class="icon-btn" data-close-overlay aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <iframe id="previewFrame" sandbox="allow-scripts allow-modals allow-forms" title="Preview"></iframe>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script defer src="vendor/marked.min.js"></script>
+<script defer src="vendor/purify.min.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/db.js"></script>
+<script defer src="js/net.js"></script>
+<script defer src="js/files.js"></script>
+<script defer src="js/app.js?v=ui5"></script>
+</body>
+</html>
