@@ -14,8 +14,8 @@
 //             there is no Surge Cloud server. Leave 0 if you don't know it.
 window.SURGE_CONFIG = {
   apiKey: '',
-  proxyUrl: 'https://surge.jace01b.workers.dev',
-  proxyUrls: [],
+  proxyUrl: 'https://surge-a1.pages.dev',                // main server (works where *.workers.dev is blocked)
+  proxyUrls: ['https://surge.jace01b.workers.dev'],     // backup server
   fallbacks: [],
   dailyTokens: 0
 };
