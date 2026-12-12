@@ -9,6 +9,20 @@ const CFG = window.SURGE_CONFIG || {};
 const GROQ = 'https://api.groq.com/openai/v1';
 const trim = u => String(u || '').trim().replace(/\/+$/, '');
 const PROXIES = [CFG.proxyUrl, ...(Array.isArray(CFG.proxyUrls) ? CFG.proxyUrls : [])].map(trim).filter(Boolean);
+const SELF = /^https?:$/.test(location.protocol) ? location.origin : '';
+
+/* Same-site server: when Surge is hosted on Cloudflare Pages (see SETUP.txt) the AI lives at
+   this site's own address, e.g. https://surge.pages.dev/openai/v1. If a computer can open
+   Surge at all, it can reach that, so school filters that block *.workers.dev don't matter.
+   Checked once on load; on other hosts (GitHub Pages, a file on disk) it just isn't found. */
+const detected = (async () => {
+  if (!SELF || PROXIES.includes(SELF)) return;
+  try {
+    const r = await fetch(SELF + '/health', {cache: 'no-store'});
+    const j = r.ok && /json/.test(r.headers.get('content-type') || '') ? await r.json() : null;
+    if (j && j.name === 'Surge Cloud') { PROXIES.unshift(SELF); bad.clear(); }
+  } catch {}
+})();
 const BUILTIN = String(CFG.apiKey || '').trim();
 const ALTS = (Array.isArray(CFG.fallbacks) ? CFG.fallbacks : []).filter(f => f && f.base && f.key);
 
@@ -24,7 +38,8 @@ function routes() {
   const sharedAvailable = PROXIES.length || BUILTIN;
   if (user.key && (user.own || !sharedAvailable)) r.push({id: 'own', kind: 'groq', label: 'Your Groq key', base: GROQ, auth: {Authorization: 'Bearer ' + user.key}});
   else {
-    PROXIES.forEach((u, i) => r.push({id: 'proxy' + i, kind: 'proxy', label: i ? 'Backup server ' + i : 'Surge Cloud', base: u + '/openai/v1', auth: {}, root: u}));
+    let n = 0;
+    PROXIES.forEach(u => r.push({id: 'proxy:' + u, kind: 'proxy', label: u === SELF ? 'Surge Cloud (this site)' : n++ ? 'Backup server ' + (n - 1) : (PROXIES[0] === SELF ? 'Surge Cloud (workers.dev)' : 'Surge Cloud'), base: u + '/openai/v1', auth: {}, root: u}));
     if (BUILTIN) r.push({id: 'builtin', kind: 'groq', label: 'Groq (direct)', base: GROQ, auth: {Authorization: 'Bearer ' + BUILTIN}});
   }
   ALTS.forEach((f, i) => r.push({id: 'alt' + i, kind: 'alt', label: f.name || 'Backup provider', base: trim(f.base), auth: {Authorization: 'Bearer ' + f.key}, model: f.model}));
@@ -88,6 +103,7 @@ async function tryFetch(url, init, signal, ms) {
    o.makeBody(model, hint, route) -> request body (hint.limit = token limit we must fit under, hint.noReason)
    o.onSwitch(info) -> told when we fall back to another model or route */
 async function chat(o) {
+  await detected;
   const rs = order(); let last = null, firstRoute = rs[0];
   if (!rs.length) { const e = new Error('Not connected'); e.status = 0; e.none = true; throw e; }
   for (const route of rs) {
@@ -101,7 +117,7 @@ async function chat(o) {
         const body = o.makeBody(model, hint, route);
         let res;
         try { res = await tryFetch(route.base + '/chat/completions', {method: 'POST', headers: {...route.auth, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}, o.signal, 30000); }
-        catch (e) { if (e.name === 'AbortError') throw e; last = e; markBad(route); mi = models.length; break; }
+        catch (e) { if (e.name === 'AbortError') throw e; if (route.kind === 'proxy') e.why = await probe(route.root); last = e; markBad(route); mi = models.length; break; }
         readHeaders(res.headers, route, model);
         if (res.ok) {
           if (model !== o.model || route !== firstRoute) o.onSwitch?.({from: o.model, to: model, route, routeChanged: route !== firstRoute, why: last?.message || ''});
@@ -134,6 +150,7 @@ async function chat(o) {
 
 /* ---------- generic request (models list, audio) with route failover ---------- */
 async function request(path, init = {}, opt = {}) {
+  await detected;
   const rs = order().filter(r => r.kind !== 'alt'); let last = null;
   if (!rs.length) { const e = new Error('Not connected'); e.none = true; throw e; }
   for (const route of rs) {
@@ -151,9 +168,13 @@ async function request(path, init = {}, opt = {}) {
 }
 
 /* ---------- shared usage from Surge Cloud ---------- */
-async function pollServer() {
+let lastPoll = 0;
+async function pollServer(force) {
+  await detected;
   const r = order().find(x => x.kind === 'proxy');
   if (!r) return null;
+  if (!force && Date.now() - lastPoll < 240000) return limits.server;
+  lastPoll = Date.now();
   try {
     const res = await tryFetch(r.root + '/usage', {cache: 'no-store'}, null, 8000);
     if (!res.ok) return null;
@@ -162,8 +183,25 @@ async function pollServer() {
   } catch { return null; }
 }
 
+/* ---------- why did a route fail? ----------
+   A normal (CORS) request that fails tells us nothing. A no-cors request can still
+   tell whether the server answered at all:
+     answered  -> the server is reachable but sent an error page without CORS headers
+                  (almost always Cloudflare's free daily limit of 100,000 requests, or a Worker crash)
+     no answer -> this network / filter / extension blocks the address */
+async function probe(root) {
+  if (!root) return 'unknown';
+  try { await tryFetch(root + '/health?p=' + Date.now(), {mode: 'no-cors', cache: 'no-store'}, null, 8000); return 'server'; }
+  catch { return 'blocked'; }
+}
+const WHY = {
+  server: 'The server answered with an error. Its free daily request limit is probably used up (resets at midnight UTC).',
+  blocked: 'Could not connect. This network or a filter on this computer blocks it.',
+};
+
 /* ---------- connection test ---------- */
 async function test() {
+  await detected;
   const out = [];
   for (const route of routes()) {
     const t0 = performance.now();
@@ -172,15 +210,18 @@ async function test() {
       const ms = Math.round(performance.now() - t0);
       if (res.ok) out.push({route, ok: true, ms});
       else { const e = await apiError(res); out.push({route, ok: false, ms, status: e.status, msg: e.message}); }
-    } catch (e) { out.push({route, ok: false, msg: e.timeout ? 'Timed out. This network may block it.' : 'Could not connect. This network may block it.'}); }
+    } catch (e) {
+      const why = route.kind === 'proxy' ? await probe(route.root) : 'unknown';
+      out.push({route, ok: false, why, msg: WHY[why] || (e.timeout ? 'Timed out. This network may block it.' : 'Could not connect. This network may block it.')});
+    }
   }
   return out;
 }
 
 window.SurgeNet = {
-  chat, request, pollServer, test, parseLimitMsg, limits,
+  chat, request, pollServer, test, probe, parseLimitMsg, limits,
   setUser(own, key) { user = {own: !!own, key: String(key || '').trim()}; bad.clear(); },
-  routes, order, hasProxy: () => PROXIES.length > 0,
+  routes, order, detected, hasProxy: () => PROXIES.length > 0,
   get ready() { return routes().length > 0; },
   get shared() { return !!(PROXIES.length || BUILTIN); },
   get mode() { const r = order()[0]; return r ? r.kind : 'none'; },

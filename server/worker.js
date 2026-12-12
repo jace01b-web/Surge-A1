@@ -88,7 +88,9 @@ export default {
   async fetch(req, env, ctx) {
     const origin = req.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '*').split(',').map(s => s.trim()).filter(Boolean);
-    const originOk = allowed.includes('*') || allowed.includes(origin) || (!origin && allowed.includes('null'));
+    // when Surge itself is served from here (Cloudflare Pages), its own requests are always allowed
+    const sameSite = origin === new URL(req.url).origin || (!origin && req.headers.get('Sec-Fetch-Site') === 'same-origin');
+    const originOk = sameSite || allowed.includes('*') || allowed.includes(origin) || (!origin && allowed.includes('null'));
     const cors = {
       'Access-Control-Allow-Origin': allowed.includes('*') ? '*' : origin,
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -100,6 +102,7 @@ export default {
     const json = (status, obj, extra = {}) => new Response(JSON.stringify(obj), {status, headers: {...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra}});
     const reply = (status, message, extra) => json(status, {error: {message}}, extra);
 
+    if (req.method === 'GET' && /^\/(health)?\/?$/.test(new URL(req.url).pathname)) return json(200, {ok: true, name: 'Surge Cloud', storage: env.SURGE_KV ? 'kv' : 'memory'});   // always open: lets anyone check the server is up
     if (req.method === 'OPTIONS') return new Response(null, {status: originOk ? 204 : 403, headers: cors});
     if (!originOk) return reply(403, 'This site is not allowed to use this Surge server.');
     if (!env.GROQ_API_KEY) return reply(500, 'The server owner has not added GROQ_API_KEY yet.');

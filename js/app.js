@@ -757,12 +757,12 @@ function openGauge() {
       <p class="note">${g.mode === 'server' ? 'These numbers come from your Surge Cloud server, so they include everyone who uses it.' : g.mode === 'groq' ? 'Groq reports these limits for the shared key, so they include everyone using it.' : 'Without Surge Cloud, Surge can only count this computer. Set up Surge Cloud (SETUP.txt) to see usage for everyone.'}</p>`;
   };
   render(); openOverlay('gaugeOverlay');
-  $('#gaugeRefresh').onclick = async () => { await Net.pollServer(); renderGauge(); render(); };
+  $('#gaugeRefresh').onclick = async () => { await Net.pollServer(true); renderGauge(); render(); };
   Net.pollServer().then(() => { renderGauge(); render(); });
 }
 $('#gauge').onclick = openGauge;
 Net.onLimits(() => { renderGauge(); renderBanner(); });
-setInterval(() => { if (!document.hidden && !live && Net.hasProxy()) Net.pollServer(); }, 60000);
+setInterval(() => { if (!document.hidden && !live && Net.hasProxy()) Net.pollServer(); }, 300000);   // every 5 min: each poll counts toward Cloudflare's 100k/day free limit
 
 /* ---------------- prompts ---------------- */
 const FILE_RULES = `FILES. The user can attach files; their text appears in <attached_files>. A file marked partial is only shown in part.
@@ -840,6 +840,8 @@ function waitText(s) { s = Math.round(s); return s < 90 ? s + 's' : s < 5400 ? M
 function friendly(e) {
   const msg = e.message || String(e);
   if (e.none) return {title: 'Not connected', text: 'Add a Groq key in Settings to start chatting.', settings: true};
+  if ((e.net || e.name === 'TypeError') && navigator.onLine && e.why === 'server') return {title: 'Surge Cloud is busy', text: 'The Surge server answered with an error. It has probably used up its free daily request limit, which resets at midnight UTC. Try again later.'};
+  if ((e.net || e.name === 'TypeError') && navigator.onLine && e.why === 'blocked') return {title: "Couldn't reach the AI", text: 'This network or a filter on this computer (common on school Chromebooks, even at home) blocks the Surge server. Try another network, or use your own Groq key in Settings → Connection.', settings: true};
   if (e.net || e.name === 'TypeError') return {title: "Couldn't reach the AI", text: (navigator.onLine ? 'Surge could not connect. If you are on a school or work network, it may block the AI service. Settings → Connection tests every route.' : 'You are offline. Reconnect and try again.'), settings: navigator.onLine};
   if (e.status === 429) {
     const kind = e.limitKind === 'TPD' || e.limitKind === 'RPD' ? 'The daily limit is used up' : 'Rate limit reached';
@@ -974,7 +976,7 @@ async function respond(c) {
   live = null; setBusy(false); touch(c); save(true); renderList();
   const n = node(); if (n) paintBot(n, msg, false); else if (c.id === currentId && !c.messages.includes(msg)) renderThread();
   toBottom(); renderFilesUI(); renderGauge(); renderBanner(); Net.noteLocal();
-  if (Net.hasProxy()) setTimeout(() => Net.pollServer(), 1800);
+  if (Net.hasProxy()) setTimeout(() => Net.pollServer(true), 1800);
 }
 async function autoTitle(c, text) {
   try {
